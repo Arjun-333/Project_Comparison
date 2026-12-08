@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Optional, Any
 from fastapi import FastAPI, Depends, HTTPException, Query, UploadFile, File, Form
+from fastapi.responses import StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from sqlalchemy.orm import Session, joinedload
@@ -14,6 +15,7 @@ from app.config import settings
 from app.database import init_db, SessionLocal, get_db
 from app.models import System, MetricDefinition, EvaluationRun, MetricValue, TestCase, Report, Note
 from app.seed import seed_database
+from app.excel_export import build_evaluation_excel
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -1009,3 +1011,15 @@ def update_run_notes(run_id: str, data: RunNoteUpdateRequest, db: Session = Depe
     db.commit()
     db.refresh(run)
     return {"success": True, "run_id": run.run_id, "notes": run.notes}
+
+
+@app.get("/api/export/excel")
+def export_excel(db: Session = Depends(get_db)):
+    """Export 31-metric comparison and per-system evaluation sheets as an .xlsx workbook."""
+    stream = build_evaluation_excel(db)
+    filename = f"LegalEval_31_Metrics_Comparison_{datetime.now(timezone.utc).strftime('%Y-%m-%d')}.xlsx"
+    return StreamingResponse(
+        stream,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )

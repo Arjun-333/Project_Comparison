@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Tesseract from 'tesseract.js';
+import { LexVedLeadsView } from './LexVedLeadsView';
+import { computeSystemComparisons, formatMetricDisplay, downloadExcelReport } from './metricUtils';
 import {
   BarChart, Bar, LineChart, Line, AreaChart, Area, ReferenceLine, Cell,
   XAxis, YAxis, Tooltip, ResponsiveContainer, Legend,
@@ -20,7 +22,7 @@ const API_BASE = '/api';
 
 function CustomChartTooltip({ active, payload, label }: any) {
   if (active && payload && payload.length) {
-    return (
+  return (
       <div className="bg-slate-900 border border-slate-700 text-white rounded-xl p-3 shadow-2xl text-xs space-y-1.5 min-w-[180px] select-none">
         <div className="font-extrabold text-white border-b border-slate-800 pb-1 text-[11px] uppercase tracking-wider flex items-center justify-between">
           <span>{label}</span>
@@ -44,7 +46,7 @@ function CustomChartTooltip({ active, payload, label }: any) {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'overview' | 'compare' | 'visualizer' | 'lexved' | 'lexrag' | 'ailqa' | 'runs' | 'insights' | 'metrics' | 'add_run'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'compare' | 'visualizer' | 'lexved' | 'lexved_leads' | 'lexrag' | 'ailqa' | 'runs' | 'insights' | 'metrics' | 'add_run'>('overview');
   const [overviewData, setOverviewData] = useState<any>(null);
   const [runs, setRuns] = useState<any[]>([]);
   const [metricDefs, setMetricDefs] = useState<any[]>([]);
@@ -261,6 +263,7 @@ export default function App() {
               { id: 'compare', label: 'System Compare', icon: GitCompare },
               { id: 'visualizer', label: '31 Metrics Explorer', icon: TrendingUp, color: 'text-[#FFC700]' },
               { id: 'lexved', label: 'LexVed Analytics', icon: ShieldCheck, color: 'text-[#334155]' },
+              { id: 'lexved_leads', label: 'LexVed Leads', icon: Trophy, color: 'text-[#FFC700]' },
               { id: 'lexrag', label: 'LexRAG Analytics', icon: Zap, color: 'text-[#4B5563]' },
               { id: 'ailqa', label: 'AILQA Analytics', icon: Activity, color: 'text-[#FFC700]' },
               { id: 'runs', label: `Evaluation Runs (${runs.length})`, icon: Database },
@@ -269,7 +272,7 @@ export default function App() {
             ].map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
-              return (
+  return (
                 <button
                   key={item.id}
                   onClick={() => setActiveTab(item.id as any)}
@@ -293,9 +296,9 @@ export default function App() {
               <span className="text-slate-200">Database Engine</span>
               <span className="w-2 h-2 rounded-full bg-[#FFC700] animate-pulse"></span>
             </div>
-            <div className="text-xs font-bold text-white mt-1">10 Verified Runs</div>
+            <div className="text-xs font-bold text-white mt-1">{runs.length} Verified Runs</div>
             <p className="text-[11px] text-slate-300 mt-0.5 leading-snug">
-              276 empirical data points loaded.
+              {runs.reduce((sum, r) => sum + (r.metric_count || 0), 0)} empirical data points loaded.
             </p>
             <button
               onClick={() => setActiveTab('add_run')}
@@ -306,15 +309,19 @@ export default function App() {
           </div>
 
           <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-slate-700 px-1">
-            <button onClick={handleExportCSV} className="flex items-center gap-1 hover:text-slate-900 transition" title="Export as CSV">
+            <button onClick={handleExportCSV} className="flex items-center gap-1 hover:text-slate-900 transition cursor-pointer" title="Export as CSV">
               <Download className="w-3.5 h-3.5 text-slate-600" />
               <span>CSV</span>
             </button>
-            <button onClick={handleExportJSON} className="flex items-center gap-1 hover:text-slate-900 transition" title="Export as JSON">
+            <button onClick={handleExportJSON} className="flex items-center gap-1 hover:text-slate-900 transition cursor-pointer" title="Export as JSON">
               <Download className="w-3.5 h-3.5 text-slate-600" />
               <span>JSON</span>
             </button>
-            <button onClick={loadData} className="flex items-center gap-1 hover:text-slate-900 transition" title="Reload from database">
+            <button onClick={() => downloadExcelReport()} className="flex items-center gap-1 text-[#0D0D0D] hover:text-[#FFC700] transition cursor-pointer" title="Export 31-Metric Comparison & System Sheets as Excel (.xlsx)">
+              <Download className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Excel</span>
+            </button>
+            <button onClick={loadData} className="flex items-center gap-1 hover:text-slate-900 transition cursor-pointer" title="Reload from database">
               <RefreshCw className={`w-3.5 h-3.5 text-slate-600 ${loading ? 'animate-spin' : ''}`} />
               <span>Reload</span>
             </button>
@@ -332,6 +339,7 @@ export default function App() {
               {activeTab === 'compare' && 'Cross-System Comparative Matrix'}
               {activeTab === 'visualizer' && '31 Institutional Metrics Visualizer'}
               {activeTab === 'lexved' && 'LexVed Evaluation Deep-Dive'}
+              {activeTab === 'lexved_leads' && 'LexVed Leadership & Winning Metrics'}
               {activeTab === 'lexrag' && 'LexRAG Generation Suite'}
               {activeTab === 'ailqa' && 'AILQA Benchmark Analysis'}
               {activeTab === 'runs' && 'Evaluation Runs Directory'}
@@ -565,6 +573,14 @@ export default function App() {
               setModel={setLexvedModel}
               mode={lexvedMode}
               setMode={setLexvedMode}
+              searchQuery={searchQuery}
+              onExplainMetric={explainMetric}
+            />
+          )}
+          {activeTab === 'lexved_leads' && (
+            <LexVedLeadsView
+              runs={runs}
+              metricDefs={metricDefs}
               searchQuery={searchQuery}
               onExplainMetric={explainMetric}
             />
@@ -1043,10 +1059,6 @@ function SkillsetCompareView({
   const [catFilter, setCatFilter] = useState<string>('all');
   const categories = ['all', 'Retrieval', 'Generation', 'Faithfulness', 'Legal', 'Performance', 'Resource'];
 
-  const lexvedBest = runs.find(r => r.run_id === 'LEXVED-BGE-M3-ENH') || runs.find(r => r.system_name === 'LexVed');
-  const lexragRun = runs.find(r => r.system_name === 'LexRAG');
-  const ailqaRun = runs.find(r => r.system_name === 'AILQA');
-
   const filteredMetrics = metricDefs.filter(m => {
     const matchesCat = catFilter === 'all' || m.category === catFilter;
     const q = searchQuery?.trim().toLowerCase();
@@ -1057,6 +1069,11 @@ function SkillsetCompareView({
       m.description?.toLowerCase().includes(q);
     return matchesCat && matchesSearch;
   });
+
+  const comparisonRows = useMemo(
+    () => computeSystemComparisons(runs, filteredMetrics, true),
+    [runs, filteredMetrics]
+  );
 
   return (
     <div className="space-y-4">
@@ -1085,6 +1102,14 @@ function SkillsetCompareView({
               </button>
             ))}
           </div>
+          <button
+            onClick={() => downloadExcelReport()}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0D0D0D] text-[#FFC700] hover:bg-slate-800 text-xs font-extrabold transition shadow-xs cursor-pointer"
+            title="Download 4-sheet Excel workbook (.xlsx)"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Export Excel</span>
+          </button>
         </div>
       </div>
 
@@ -1102,28 +1127,28 @@ function SkillsetCompareView({
                   <th className="py-2.5 px-5 font-bold">Metric Name</th>
                   <th className="py-2.5 px-3 font-bold">Category</th>
                   <th className="py-2.5 px-3 font-bold">Direction</th>
-                  <th className="py-2.5 px-4 font-bold text-slate-900">LexVed (BGE-M3 Enh)</th>
-                  <th className="py-2.5 px-4 font-bold text-slate-900">LexRAG (Gen Suite)</th>
-                  <th className="py-2.5 px-4 font-bold text-slate-900">AILQA (Benchmark)</th>
+                  <th className="py-2.5 px-4 font-bold text-slate-900">LexVed (Best Run)</th>
+                  <th className="py-2.5 px-4 font-bold text-slate-900">LexRAG (Best Run)</th>
+                  <th className="py-2.5 px-4 font-bold text-slate-900">AILQA (Best Run)</th>
                   <th className="py-2.5 px-5 font-bold text-slate-900 text-right">Leader</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {filteredMetrics.map((m) => {
-                  const kpiMatch = kpiCards.find((k: any) => k.metric_id === m.metric_id);
-                  const valLexVed = lexvedBest?.metrics?.[m.metric_id] ?? kpiMatch?.system_values?.['LexVed']?.raw ?? null;
-                  const valLexRAG = lexragRun?.metrics?.[m.metric_id] ?? kpiMatch?.system_values?.['LexRAG']?.raw ?? null;
-                  const valAILQA = ailqaRun?.metrics?.[m.metric_id] ?? kpiMatch?.system_values?.['AILQA']?.raw ?? null;
-
-                  const fmt = (v: any, unit: string) => {
-                    if (v === null || v === undefined) return <span className="text-slate-400 font-mono">—</span>;
-                    if (typeof v === 'number') {
-                      return <span className="font-mono text-slate-900 font-bold">{v > 1 ? `${v.toFixed(2)}${unit === 'percent' ? '%' : ''}` : v.toFixed(4)}</span>;
-                    }
-                    return <span className="font-mono text-slate-900 font-bold">{v}</span>;
+                {comparisonRows.map((row) => {
+                  const m = row.metric;
+                  const renderCell = (best: any) => {
+                    if (!best) return <span className="text-slate-400 font-mono">—</span>;
+  return (
+                      <div>
+                        <span className="font-mono text-slate-900 font-bold">
+                          {formatMetricDisplay(best.raw, best.norm, m.unit)}
+                        </span>
+                        <div className="text-[10px] font-mono text-slate-400">{best.runId}</div>
+                      </div>
+                    );
                   };
 
-                  return (
+  return (
                     <tr key={m.id} className="hover:bg-slate-50 transition">
                       <td className="py-2.5 px-5">
                         <button
@@ -1144,13 +1169,13 @@ function SkillsetCompareView({
                           {m.direction === 'higher' ? '↑ Higher' : m.direction === 'lower' ? '↓ Lower' : '—'}
                         </span>
                       </td>
-                      <td className="py-2.5 px-4 font-mono">{fmt(valLexVed, m.unit)}</td>
-                      <td className="py-2.5 px-4 font-mono">{fmt(valLexRAG, m.unit)}</td>
-                      <td className="py-2.5 px-4 font-mono">{fmt(valAILQA, m.unit)}</td>
+                      <td className="py-2.5 px-4 font-mono">{renderCell(row.lexved)}</td>
+                      <td className="py-2.5 px-4 font-mono">{renderCell(row.lexrag)}</td>
+                      <td className="py-2.5 px-4 font-mono">{renderCell(row.ailqa)}</td>
                       <td className="py-2.5 px-5 text-right">
-                        {kpiMatch?.leader ? (
+                        {row.leader ? (
                           <span className="inline-block px-2.5 py-0.5 bg-[#17181C] text-[#FFC700] border border-[#FFC700]/40 rounded-full text-[10px] font-extrabold">
-                            {kpiMatch.leader}
+                            {row.leader}
                           </span>
                         ) : (
                           <span className="text-slate-300">—</span>
@@ -1826,7 +1851,7 @@ function SkillsetVisualizerView({
           {filteredMetrics.map((m) => {
             const isSelected = m.metric_id === currentMetric.metric_id;
             const leaderInfo = quickMetricLeaders[m.metric_id];
-            return (
+  return (
               <button
                 key={m.id}
                 onClick={() => setSelectedMetricId(m.metric_id)}
@@ -2010,7 +2035,7 @@ function SkillsetVisualizerView({
                     content={({ active, payload }) => {
                       if (active && payload && payload.length) {
                         const item = payload[0].payload;
-                        return (
+  return (
                           <div className="bg-[#0D0D0D] border border-[#26282E] text-white rounded-xl p-3 shadow-2xl text-xs space-y-1.5 min-w-[210px] select-none text-left">
                             <div className="flex items-center justify-between gap-2 border-b border-[#26282E] pb-1.5">
                               <span className="font-black text-white text-xs">{item.name}</span>
@@ -2067,7 +2092,7 @@ function SkillsetVisualizerView({
                       if (!cx || !cy) return null;
                       const isWinner = payload?.isWinner;
                       const color = payload?.systemColor || '#FFC700';
-                      return (
+  return (
                         <g key={`dot-${payload?.id}`}>
                           {isWinner && (
                             <circle cx={cx} cy={cy} r={10} fill="none" stroke="#FFC700" strokeWidth={2.5} className="animate-pulse" />
@@ -2099,7 +2124,7 @@ function SkillsetVisualizerView({
                     content={({ active, payload }) => {
                       if (active && payload && payload.length) {
                         const item = payload[0].payload;
-                        return (
+  return (
                           <div className="bg-[#0D0D0D] border border-[#26282E] text-white rounded-xl p-3 shadow-2xl text-xs space-y-1.5 min-w-[210px] select-none text-left">
                             <div className="flex items-center justify-between gap-2 border-b border-[#26282E] pb-1.5">
                               <span className="font-black text-white text-xs">{item.name}</span>
@@ -2170,7 +2195,7 @@ function SkillsetVisualizerView({
                     content={({ active, payload }) => {
                       if (active && payload && payload.length) {
                         const item = payload[0].payload;
-                        return (
+  return (
                           <div className="bg-[#0D0D0D] border border-[#26282E] text-white rounded-xl p-3 shadow-2xl text-xs space-y-1.5 min-w-[210px] select-none text-left">
                             <div className="flex items-center justify-between gap-2 border-b border-[#26282E] pb-1.5">
                               <span className="font-black text-white text-xs">{item.name}</span>
@@ -2219,7 +2244,7 @@ function SkillsetVisualizerView({
                       const { cx, cy, payload } = props;
                       if (!cx || !cy) return null;
                       const color = payload?.systemColor || '#FFC700';
-                      return (
+  return (
                         <circle key={`dot-area-${payload?.id}`} cx={cx} cy={cy} r={4.5} fill={color} stroke="#ffffff" strokeWidth={2} />
                       );
                     }}
@@ -2345,7 +2370,7 @@ function SkillsetVisualizerView({
                   const isLeader = row.isWinner;
                   const maxDisplay = Math.max(...chartData.map((c: any) => c.displayValue));
                   const relativePct = maxDisplay > 0 ? (row.displayValue / maxDisplay) * 100 : 0;
-                  return (
+  return (
                     <tr
                       key={row.id}
                       className={`hover:bg-slate-50 transition ${isLeader ? 'bg-[#FFC700]/10 font-bold' : ''
@@ -2480,7 +2505,7 @@ function SkillsetLexVedView({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {models.map(m => {
             const isSelected = model === m.id;
-            return (
+  return (
               <button
                 key={m.id}
                 onClick={() => setModel(m.id)}
@@ -3885,7 +3910,7 @@ function SkillsetAddRunView({ metricDefs, onSuccess, onCancel }: { metricDefs: a
       }
     };
     window.addEventListener('paste', handlePaste);
-    return () => window.removeEventListener('paste', handlePaste);
+  return () => window.removeEventListener('paste', handlePaste);
   }, [entryMode]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -4158,7 +4183,7 @@ function SkillsetAddRunView({ metricDefs, onSuccess, onCancel }: { metricDefs: a
                     ) : (
                       Object.entries(metricValues).map(([mid, val]) => {
                         const def = metricDefs.find(m => m.metric_id === mid);
-                        return (
+  return (
                           <div key={mid} className="p-2 bg-white rounded-lg border border-slate-200 shadow-2xs">
                             <div className="flex items-center justify-between text-[11px] font-bold text-slate-800">
                               <span className="truncate">{def?.name || mid}</span>
@@ -4326,7 +4351,7 @@ function SkillsetAddRunView({ metricDefs, onSuccess, onCancel }: { metricDefs: a
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {quickMetrics.map(mid => {
                   const def = metricDefs.find(m => m.metric_id === mid);
-                  return (
+  return (
                     <div key={mid} className="p-2.5 bg-slate-50 rounded-xl border border-slate-200">
                       <div className="flex items-center justify-between text-[11px] font-bold text-slate-800 mb-1">
                         <span>{def?.name || mid}</span>
