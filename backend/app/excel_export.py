@@ -8,40 +8,39 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.models import System, MetricDefinition, EvaluationRun, MetricValue
 
-# Canonical M1-M31 institutional metric order
+# Canonical M1-M31 institutional metric order (strictly 31 metrics)
 INSTITUTIONAL_CODE_MAP: dict[str, tuple[str, int]] = {
     "emb_latency": ("M1", 1),
     "index_size": ("M2", 2),
     "ret_latency": ("M3", 3),
     "query_context_cos_sim": ("M4", 4),
-    "gold_context_alignment": ("M4b", 5),
-    "recall_at_5": ("M5", 6),
-    "rouge_1_f1": ("M6", 7),
-    "rouge_2_f1": ("M7", 8),
-    "rouge_l_f1": ("M8", 9),
-    "context_words": ("M9", 10),
-    "bleu_score": ("M10", 11),
-    "meteor": ("M11", 12),
-    "bertscore_f1": ("M12", 13),
-    "factual_deviation": ("M13", 14),
-    "faithfulness_judge": ("M14", 15),
-    "gt_coverage": ("M15", 16),
-    "e2e_latency": ("M16", 17),
-    "throughput_qps": ("M17", 18),
-    "cpu_usage": ("M18", 19),
-    "ram_usage": ("M19", 20),
-    "citation_accuracy": ("M20", 21),
-    "terminology_precision": ("M21", 22),
-    "precedent_match": ("M22", 23),
-    "reg_alignment": ("M23", 24),
-    "bias_score": ("M24", 25),
-    "ttft": ("M25", 26),
-    "prefill_latency": ("M26", 27),
-    "tokens_per_sec": ("M27", 28),
-    "recall_at_10": ("M28", 29),
-    "mrr": ("M29", 30),
-    "ndcg_at_10": ("M30", 31),
-    "precision_at_5": ("M31", 32),
+    "recall_at_5": ("M5", 5),
+    "rouge_1_f1": ("M6", 6),
+    "rouge_2_f1": ("M7", 7),
+    "rouge_l_f1": ("M8", 8),
+    "context_words": ("M9", 9),
+    "bleu_score": ("M10", 10),
+    "meteor": ("M11", 11),
+    "bertscore_f1": ("M12", 12),
+    "factual_deviation": ("M13", 13),
+    "faithfulness_judge": ("M14", 14),
+    "gt_coverage": ("M15", 15),
+    "e2e_latency": ("M16", 16),
+    "throughput_qps": ("M17", 17),
+    "cpu_usage": ("M18", 18),
+    "ram_usage": ("M19", 19),
+    "citation_accuracy": ("M20", 20),
+    "terminology_precision": ("M21", 21),
+    "precedent_match": ("M22", 22),
+    "reg_alignment": ("M23", 23),
+    "bias_score": ("M24", 24),
+    "ttft": ("M25", 25),
+    "prefill_latency": ("M26", 26),
+    "tokens_per_sec": ("M27", 27),
+    "recall_at_10": ("M28", 28),
+    "mrr": ("M29", 29),
+    "ndcg_at_10": ("M30", 30),
+    "precision_at_5": ("M31", 31),
 }
 
 PCT_ENCODED_METRICS = {
@@ -121,14 +120,9 @@ def _style_sheet(ws, header_row: int = 1, freeze_cell: str = "D2"):
 
 
 def build_evaluation_excel(db: Session) -> io.BytesIO:
-    metrics = db.execute(select(MetricDefinition)).scalars().all()
-    metrics.sort(
-        key=lambda m: (
-            0 if m.metric_id in INSTITUTIONAL_CODE_MAP else 1,
-            INSTITUTIONAL_CODE_MAP.get(m.metric_id, ("", 999))[1],
-            m.id,
-        )
-    )
+    all_metrics = db.execute(select(MetricDefinition)).scalars().all()
+    metrics = [m for m in all_metrics if m.metric_id in INSTITUTIONAL_CODE_MAP]
+    metrics.sort(key=lambda m: INSTITUTIONAL_CODE_MAP[m.metric_id][1])
 
     runs = (
         db.execute(
