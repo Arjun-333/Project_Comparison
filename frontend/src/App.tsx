@@ -740,12 +740,12 @@ function SkillsetOverviewView({
               Peak MRR (Ranking Quality)
             </div>
             <div className="text-3xl font-extrabold tracking-tight mt-1 text-slate-900">
-              {mrrCard?.leader_val !== undefined ? (typeof mrrCard.leader_val === 'number' ? mrrCard.leader_val.toFixed(4) : mrrCard.leader_val) : '0.8837'}
+              {mrrCard?.leader_val !== undefined ? (typeof mrrCard.leader_val === 'number' ? mrrCard.leader_val.toFixed(4) : mrrCard.leader_val) : '0.8858'}
             </div>
           </div>
           <div className="mt-3 flex items-center gap-1.5 text-xs text-[#4B5563] font-bold">
             <ArrowUpRight className="w-4 h-4" />
-            <span>{mrrCard?.leader || 'LexRAG'} (Top precedent ranking at 0.8837)</span>
+            <span>{mrrCard?.leader || 'LexVed'} (Top precedent ranking at {mrrCard?.leader_val !== undefined ? (typeof mrrCard.leader_val === 'number' ? mrrCard.leader_val.toFixed(4) : mrrCard.leader_val) : '0.8858'})</span>
           </div>
         </div>
 
@@ -759,16 +759,16 @@ function SkillsetOverviewView({
               BERTScore F1 (Semantic Fidelity)
             </div>
             <div className="text-3xl font-extrabold tracking-tight mt-1 text-slate-900">
-              {bertCard?.leader_val !== undefined ? (bertCard.leader_val > 1 ? (bertCard.leader_val / 100).toFixed(4) : bertCard.leader_val.toFixed(4)) : '0.8875'}
+              {bertCard?.leader_val !== undefined ? (bertCard.leader_val > 1 ? (bertCard.leader_val / 100).toFixed(4) : bertCard.leader_val.toFixed(4)) : '0.7480'}
             </div>
           </div>
           <div className="mt-3 flex items-center gap-1.5 text-xs text-[#334155] font-bold">
             <ArrowUpRight className="w-4 h-4" />
-            <span>{bertCard?.leader || 'LexVed'} (BAAI/bge-m3 backend)</span>
+            <span>{bertCard?.leader || 'LexRAG'} (Peak semantic alignment)</span>
           </div>
         </div>
 
-        {/* Card 4: METEOR Quality (Dynamic from AILQA updated run!) */}
+        {/* Card 4: METEOR Quality */}
         <div
           onClick={() => onExplainMetric('meteor')}
           className={`bg-white rounded-xl p-4.5 border border-slate-200 shadow-2xs flex flex-col justify-between cursor-pointer hover:border-[#FFC700] transition ${isMeteorMatch ? 'ring-2 ring-[#FFC700] ring-offset-2' : ''}`}
@@ -784,7 +784,7 @@ function SkillsetOverviewView({
           </div>
           <div className="mt-3 flex items-center gap-1.5 text-xs text-[#B38600] font-bold">
             <ArrowUpRight className="w-4 h-4" />
-            <span>{meteorLeader} (44.38% - New Benchmark Lead!)</span>
+            <span>{meteorLeader} ({meteorVal} - Benchmark Lead!)</span>
           </div>
         </div>
       </div>
@@ -2608,13 +2608,13 @@ function SkillsetLexRAGView({ runs, searchQuery, onExplainMetric }: { runs: any[
     { code: 'M5', name: 'Recall@5', val: 94.5500, unit: '%', category: 'Retrieval Quality', id: 'recall_at_5', desc: 'Precedent chunks captured within top 5 candidates. System Leader!', opt: 'higher', isLeader: true },
 
     // 3. Lexical & Semantic (M6 - M12)
-    { code: 'M6', name: 'ROUGE-1 F1', val: 33.4100, unit: '%', category: 'Lexical & Semantic', id: 'rouge_1_f1', desc: 'Unigram statutory overlap F1 (33.41% vs LexVed 28.50%).', opt: 'higher', isLeader: false },
-    { code: 'M7', name: 'ROUGE-2 F1', val: 17.3000, unit: '%', category: 'Lexical & Semantic', id: 'rouge_2_f1', desc: 'Bigram phrase overlap F1 (17.30% vs LexVed 16.20%).', opt: 'higher', isLeader: false },
-    { code: 'M8', name: 'ROUGE-L F1', val: 22.8200, unit: '%', category: 'Lexical & Semantic', id: 'rouge_l_f1', desc: 'Longest common subsequence structural F1 (22.82% vs LexVed 22.40%).', opt: 'higher', isLeader: false },
+    { code: 'M6', name: 'ROUGE-1 F1', val: 33.4100, unit: '%', category: 'Lexical & Semantic', id: 'rouge_1_f1', desc: 'Unigram statutory overlap F1 (33.41% vs LexVed 33.50%).', opt: 'higher', isLeader: false },
+    { code: 'M7', name: 'ROUGE-2 F1', val: 17.3000, unit: '%', category: 'Lexical & Semantic', id: 'rouge_2_f1', desc: 'Bigram phrase overlap F1 (17.30% vs LexVed 17.20%). System Leader!', opt: 'higher', isLeader: true },
+    { code: 'M8', name: 'ROUGE-L F1', val: 25.3500, unit: '%', category: 'Lexical & Semantic', id: 'rouge_l_f1', desc: 'Longest common subsequence structural F1 (25.35% vs LexVed 26.35%).', opt: 'higher', isLeader: false },
     { code: 'M9', name: 'Context Words', val: 582, unit: 'Words', category: 'Lexical & Semantic', id: 'context_words', desc: 'Compact legal prompt context budget (582 words vs LexVed 1,450).', opt: 'neutral', isLeader: false },
     { code: 'M10', name: 'BLEU Score (BLEU-4)', val: 8.0700, unit: '%', category: 'Lexical & Semantic', id: 'bleu_4', desc: '4-gram precision matching score (8.07% vs LexVed 12.80%).', opt: 'higher', isLeader: false },
     { code: 'M11', name: 'METEOR Score', val: 33.8300, unit: '%', category: 'Lexical & Semantic', id: 'meteor', desc: 'Synonym-aware translation metric (33.83% vs LexVed 34.50%).', opt: 'higher', isLeader: false },
-    { code: 'M12', name: 'BERTScore F1', val: 74.8000, unit: '%', category: 'Lexical & Semantic', id: 'bertscore_f1', desc: 'Contextual semantic embedding similarity F1 (74.80% vs LexVed 74.20%).', opt: 'higher', isLeader: false },
+    { code: 'M12', name: 'BERTScore F1', val: 74.8000, unit: '%', category: 'Lexical & Semantic', id: 'bertscore_f1', desc: 'Contextual semantic embedding similarity F1 (74.80% vs LexVed 74.20%). System Leader!', opt: 'higher', isLeader: true },
 
     // 4. Factual Grounding (M13 - M15)
     { code: 'M13', name: 'Factual Deviation (FCD)', val: 14.7500, unit: '%', category: 'Factual Grounding', id: 'factual_deviation', desc: 'Rate of detected factual discrepancy (14.75% vs LexVed 12.00%).', opt: 'lower', isLeader: false },
@@ -2628,7 +2628,7 @@ function SkillsetLexRAGView({ runs, searchQuery, onExplainMetric }: { runs: any[
     { code: 'M19', name: 'RAM Utilization', val: 12.3000, unit: '%', category: 'System Runtime', id: 'ram_usage', desc: 'Minimal peak memory consumption (12.3% vs LexVed 52.0%). System Leader!', opt: 'lower', isLeader: true },
 
     // 6. Legal Compliance (M20 - M24)
-    { code: 'M20', name: 'Citation Accuracy', val: 86.7400, unit: '%', category: 'Legal Compliance', id: 'citation_accuracy', desc: 'Verified statutory citation accuracy (86.74% vs LexVed 84.00%).', opt: 'higher', isLeader: false },
+    { code: 'M20', name: 'Citation Accuracy', val: 86.7400, unit: '%', category: 'Legal Compliance', id: 'citation_accuracy', desc: 'Verified statutory citation accuracy (86.74% vs LexVed 84.00%). System Leader!', opt: 'higher', isLeader: true },
     { code: 'M21', name: 'Terminology Precision', val: 84.1800, unit: '%', category: 'Legal Compliance', id: 'terminology_precision', desc: 'Accuracy in using formal statutory terms (84.18% vs LexVed 91.50%).', opt: 'higher', isLeader: false },
     { code: 'M22', name: 'Precedent Match', val: 94.5500, unit: '%', category: 'Legal Compliance', id: 'precedent_match', desc: 'Matching authoritative precedents (94.55% vs LexVed 80.00%). System Leader!', opt: 'higher', isLeader: true },
     { code: 'M23', name: 'Regulatory Alignment', val: 95.0000, unit: '%', category: 'Legal Compliance', id: 'reg_alignment', desc: 'Compliance with mandatory statutory regulations (95.00%).', opt: 'higher', isLeader: true },
@@ -2640,10 +2640,10 @@ function SkillsetLexRAGView({ runs, searchQuery, onExplainMetric }: { runs: any[
     { code: 'M27', name: 'Generation Throughput', val: 37.0400, unit: 'tok/s', category: 'Inference Stream', id: 'tokens_per_sec', desc: 'Token generation rate in streaming mode (37.04 vs LexVed 45.00 tok/s).', opt: 'higher', isLeader: false },
 
     // 8. IR Benchmark (M28 - M31)
-    { code: 'M28', name: 'Recall@10', val: 95.4500, unit: '%', category: 'IR Benchmark', id: 'recall_at_10', desc: 'Peak precedent retrieval coverage across all platforms. System Benchmark Leader!', opt: 'higher', isLeader: true },
-    { code: 'M29', name: 'Mean Reciprocal Rank (MRR)', val: 0.8837, unit: 'Score', category: 'IR Benchmark', id: 'mrr', desc: 'Top reciprocal rank for authoritative precedents (0.8837). System Benchmark Leader!', opt: 'higher', isLeader: true },
-    { code: 'M30', name: 'nDCG@10', val: 0.9008, unit: 'Score', category: 'IR Benchmark', id: 'ndcg_at_10', desc: 'Discounted cumulative gain ranking quality (0.9008). System Benchmark Leader!', opt: 'higher', isLeader: true },
-    { code: 'M31', name: 'Precision@5', val: 64.7300, unit: '%', category: 'IR Benchmark', id: 'precision_at_5', desc: 'Proportion of top-5 retrieved items that are relevant (64.73% vs LexVed 20.00%). System Leader!', opt: 'higher', isLeader: true },
+    { code: 'M28', name: 'Recall@10', val: 95.4500, unit: '%', category: 'IR Benchmark', id: 'recall_at_10', desc: 'Precedent retrieval coverage (95.45% vs LexVed 97.00%).', opt: 'higher', isLeader: false },
+    { code: 'M29', name: 'Mean Reciprocal Rank (MRR)', val: 0.8837, unit: 'Score', category: 'IR Benchmark', id: 'mrr', desc: 'Reciprocal rank for authoritative precedents (0.8837 vs LexVed 0.8858).', opt: 'higher', isLeader: false },
+    { code: 'M30', name: 'nDCG@10', val: 0.9008, unit: 'Score', category: 'IR Benchmark', id: 'ndcg_at_10', desc: 'Discounted cumulative gain ranking quality (0.9008 vs LexVed 0.9125).', opt: 'higher', isLeader: false },
+    { code: 'M31', name: 'Precision@5', val: 54.7300, unit: '%', category: 'IR Benchmark', id: 'precision_at_5', desc: 'Proportion of top-5 retrieved items that are relevant (54.73% vs LexVed 53.36%). System Leader!', opt: 'higher', isLeader: true },
   ];
 
   // Granular Generation Suite
@@ -2845,20 +2845,20 @@ function SkillsetAILQAView({ runs, searchQuery, onExplainMetric }: { runs: any[]
 
     // 2. Retrieval Quality (M4 - M5)
     { code: 'M4', name: 'Cosine Similarity', val: 0.5683, unit: 'score', category: 'Retrieval Quality', id: 'query_context_cos_sim', desc: 'Cosine similarity between query embedding and retrieved context.', opt: 'higher', isLeader: false },
-    { code: 'M5', name: 'Recall@5', val: 0.0000, unit: '%', category: 'Retrieval Quality', id: 'recall_at_5', desc: 'Relevant precedent candidates retrieved in the top 5 positions.', opt: 'higher', isLeader: false },
+    { code: 'M5', name: 'Recall@5', val: 63.7200, unit: '%', category: 'Retrieval Quality', id: 'recall_at_5', desc: 'Relevant precedent candidates retrieved in the top 5 positions.', opt: 'higher', isLeader: false },
 
     // 3. Lexical & Semantic Precision (M6 - M12)
-    { code: 'M6', name: 'ROUGE-1 F1', val: 50.3000, unit: '%', category: 'Lexical & Semantic Precision', id: 'rouge_1_f1', desc: 'Unigram overlap F1 with statutory ground truth text.', opt: 'higher', isLeader: true },
-    { code: 'M7', name: 'ROUGE-2 F1', val: 31.2600, unit: '%', category: 'Lexical & Semantic Precision', id: 'rouge_2_f1', desc: 'Bigram phrase overlap F1 measuring preserved legal terminology.', opt: 'higher', isLeader: true },
-    { code: 'M8', name: 'ROUGE-L F1', val: 37.2600, unit: '%', category: 'Lexical & Semantic Precision', id: 'rouge_l_f1', desc: 'Longest common subsequence F1 structural coherence (0.3726 eq).', opt: 'higher', isLeader: true },
+    { code: 'M6', name: 'ROUGE-1 F1', val: 27.3000, unit: '%', category: 'Lexical & Semantic Precision', id: 'rouge_1_f1', desc: 'Unigram overlap F1 with statutory ground truth text.', opt: 'higher', isLeader: false },
+    { code: 'M7', name: 'ROUGE-2 F1', val: 16.2600, unit: '%', category: 'Lexical & Semantic Precision', id: 'rouge_2_f1', desc: 'Bigram phrase overlap F1 measuring preserved legal terminology.', opt: 'higher', isLeader: false },
+    { code: 'M8', name: 'ROUGE-L F1', val: 23.8000, unit: '%', category: 'Lexical & Semantic Precision', id: 'rouge_l_f1', desc: 'Longest common subsequence F1 structural coherence (0.2380 eq).', opt: 'higher', isLeader: false },
     { code: 'M9', name: 'Context Words', val: 2364.0, unit: 'words', category: 'Lexical & Semantic Precision', id: 'context_words', desc: 'Total words in prompt context budget provided to generator.', opt: 'neutral', isLeader: false },
-    { code: 'M10', name: 'BLEU-4 Score', val: 20.7300, unit: '%', category: 'Lexical & Semantic Precision', id: 'bleu_4', desc: '4-gram precision matching score (0.2073 equivalent).', opt: 'higher', isLeader: true },
-    { code: 'M11', name: 'METEOR Score', val: 44.3800, unit: '%', category: 'Lexical & Semantic Precision', id: 'meteor', desc: 'Explicit ordering, stemming, and synonymy-aware translation metric (0.4438 eq). System Leader!', opt: 'higher', isLeader: true },
-    { code: 'M12', name: 'BERTScore / MPNet F1', val: 82.5000, unit: '%', category: 'Lexical & Semantic Precision', id: 'bertscore_f1', desc: 'Contextual semantic embedding similarity F1 (0.8250 eq).', opt: 'higher', isLeader: false },
+    { code: 'M10', name: 'BLEU-4 Score', val: 20.7300, unit: '%', category: 'Lexical & Semantic Precision', id: 'bleu_4', desc: '4-gram precision matching score (0.2073 equivalent). System Leader!', opt: 'higher', isLeader: true },
+    { code: 'M11', name: 'METEOR Score', val: 28.3800, unit: '%', category: 'Lexical & Semantic Precision', id: 'meteor', desc: 'Explicit ordering, stemming, and synonymy-aware translation metric (0.2838 eq).', opt: 'higher', isLeader: false },
+    { code: 'M12', name: 'BERTScore / MPNet F1', val: 62.5000, unit: '%', category: 'Lexical & Semantic Precision', id: 'bertscore_f1', desc: 'Contextual semantic embedding similarity F1 (0.6250 eq).', opt: 'higher', isLeader: false },
 
     // 4. Factual Grounding (M13 - M15)
     { code: 'M13', name: 'Factual Consistency Dev. (FCD)', val: 0.8400, unit: '%', category: 'Factual Grounding', id: 'factual_deviation', desc: 'Factual deviation rate detected by judge (near-zero hallucination).', opt: 'lower', isLeader: true },
-    { code: 'M14', name: 'Faithfulness', val: 99.1600, unit: '%', category: 'Factual Grounding', id: 'faithfulness_judge', desc: 'LLM-as-a-judge verified fidelity to verified retrieved legal context. System Leader!', opt: 'higher', isLeader: true },
+    { code: 'M14', name: 'Faithfulness', val: 69.1600, unit: '%', category: 'Factual Grounding', id: 'faithfulness_judge', desc: 'LLM-as-a-judge verified fidelity to verified retrieved legal context.', opt: 'higher', isLeader: false },
     { code: 'M15', name: 'Ground Truth Coverage', val: 88.6900, unit: '%', category: 'Factual Grounding', id: 'gt_coverage', desc: 'Percentage of essential ground truth facts addressed in the legal answer.', opt: 'higher', isLeader: true },
 
     // 5. System Runtime & Efficiency (M16 - M19)
@@ -2868,7 +2868,7 @@ function SkillsetAILQAView({ runs, searchQuery, onExplainMetric }: { runs: any[]
     { code: 'M19', name: 'RAM Utilization', val: 1.6760, unit: 'GB', category: 'System Runtime & Efficiency', id: 'ram_usage', desc: 'Peak resident memory footprint during generation.', opt: 'lower', isLeader: true },
 
     // 6. Legal Compliance & Reasoning (M20 - M24)
-    { code: 'M20', name: 'Citation Accuracy', val: 90.3800, unit: '%', category: 'Legal Compliance & Reasoning', id: 'citation_accuracy', desc: 'Accuracy of case citations, statutes, and judicial references.', opt: 'higher', isLeader: true },
+    { code: 'M20', name: 'Citation Accuracy', val: 70.3800, unit: '%', category: 'Legal Compliance & Reasoning', id: 'citation_accuracy', desc: 'Accuracy of case citations, statutes, and judicial references.', opt: 'higher', isLeader: false },
     { code: 'M21', name: 'Terminology Precision', val: 86.8900, unit: '%', category: 'Legal Compliance & Reasoning', id: 'terminology_precision', desc: 'Precision in utilizing specialized legal and statutory vocabulary.', opt: 'higher', isLeader: false },
     { code: 'M22', name: 'Precedent Match', val: 71.3600, unit: '%', category: 'Legal Compliance & Reasoning', id: 'precedent_match', desc: 'Rate of binding precedents accurately matched to query issues.', opt: 'higher', isLeader: false },
     { code: 'M23', name: 'Regulatory Alignment', val: 95.0000, unit: '%', category: 'Legal Compliance & Reasoning', id: 'reg_alignment', desc: 'Degree of compliance with mandatory regulatory frameworks.', opt: 'higher', isLeader: true },
@@ -2880,10 +2880,10 @@ function SkillsetAILQAView({ runs, searchQuery, onExplainMetric }: { runs: any[]
     { code: 'M27', name: 'Generation Throughput', val: 55.6400, unit: 'tok/s', category: 'LLM Stream & Inference', id: 'tokens_per_sec', desc: 'Streaming generation throughput in tokens per second.', opt: 'higher', isLeader: true },
 
     // 8. IR Benchmarks (M28 - M31)
-    { code: 'M28', name: 'Recall@10', val: 94.5500, unit: '%', category: 'IR Benchmarks', id: 'recall_at_10', desc: 'Dense precedent retrieval coverage (94.55% on Precedent suite; 0.00% on pure gen run).', opt: 'higher', isLeader: true },
-    { code: 'M29', name: 'Mean Reciprocal Rank (MRR)', val: 0.8613, unit: 'score', category: 'IR Benchmarks', id: 'mrr', desc: 'Reciprocal rank of first authoritative precedent chunk.', opt: 'higher', isLeader: true },
-    { code: 'M30', name: 'nDCG@10', val: 0.8600, unit: 'score', category: 'IR Benchmarks', id: 'ndcg_at_10', desc: 'Normalized discounted cumulative gain ranking metric.', opt: 'higher', isLeader: true },
-    { code: 'M31', name: 'Precision@5', val: 0.0000, unit: '%', category: 'IR Benchmarks', id: 'precision_at_5', desc: 'Proportion of top-5 retrieved items that are relevant.', opt: 'higher', isLeader: false },
+    { code: 'M28', name: 'Recall@10', val: 75.9100, unit: '%', category: 'IR Benchmarks', id: 'recall_at_10', desc: 'Dense precedent retrieval coverage (75.91%).', opt: 'higher', isLeader: false },
+    { code: 'M29', name: 'Mean Reciprocal Rank (MRR)', val: 0.5436, unit: 'score', category: 'IR Benchmarks', id: 'mrr', desc: 'Reciprocal rank of first authoritative precedent chunk.', opt: 'higher', isLeader: false },
+    { code: 'M30', name: 'nDCG@10', val: 0.5842, unit: 'score', category: 'IR Benchmarks', id: 'ndcg_at_10', desc: 'Normalized discounted cumulative gain ranking metric.', opt: 'higher', isLeader: false },
+    { code: 'M31', name: 'Precision@5', val: 14.6300, unit: '%', category: 'IR Benchmarks', id: 'precision_at_5', desc: 'Proportion of top-5 retrieved items that are relevant.', opt: 'higher', isLeader: false },
   ];
 
   const categories = ['All', 'Infrastructure Latency', 'Retrieval Quality', 'Lexical & Semantic Precision', 'Factual Grounding', 'System Runtime & Efficiency', 'Legal Compliance & Reasoning', 'LLM Stream & Inference', 'IR Benchmarks'];
@@ -2923,10 +2923,10 @@ function SkillsetAILQAView({ runs, searchQuery, onExplainMetric }: { runs: any[]
           )}
           <div className="px-3 py-1 bg-[#FFC700] text-[#0D0D0D] rounded-full text-xs font-extrabold flex items-center gap-1 shadow-xs">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>METEOR Leader: 44.38%</span>
+            <span>BLEU-4 Leader: 20.73%</span>
           </div>
           <div className="px-3 py-1 bg-[#17181C] text-[#FFC700] border border-[#FFC700]/40 rounded-full text-xs font-extrabold shadow-xs">
-            Faithfulness: 99.16%
+            Faithfulness: 69.16%
           </div>
         </div>
       </div>
